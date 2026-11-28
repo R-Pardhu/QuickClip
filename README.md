@@ -181,11 +181,26 @@ x11
 
 ## Stopping QuickClip
 
-Close the application using its normal exit option. If running from a terminal, you can also try:
+If QuickClip is running from the terminal, you can stop it by pressing:
 
-```text
-Ctrl + C
+**Ctrl + C**
+
+This sends an interrupt signal to the application.
+
+**Alternative:**
+
+Pressing **Ctrl + Z** suspends the application rather than closing it.
+
+To terminate a suspended QuickClip process, run:
+
+```bash
+jobs
+kill %1
 ```
+
+If QuickClip is running in the background, identify its process and terminate it using its PID.
+
+
 
 ---
 
