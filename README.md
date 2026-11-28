@@ -1,120 +1,251 @@
-#!/bin/bash
+# QuickClip – Kali Linux Clipboard Manager
 
-# ==========================================
-# QuickClip - Kali Linux Automatic Installer
-# ==========================================
+QuickClip is a clipboard manager designed for Kali Linux. It allows users to manage copied content and quickly access previously saved clipboard entries using global keyboard shortcuts.
 
-set -Eeuo pipefail
+The project is currently focused on Kali Linux with an X11 desktop session.
 
-PROJECT_ZIP="QuickClip_Kali_Linux.zip"
-INSTALL_DIR="$HOME/QuickClipApp"
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-TEMP_DIR="$(mktemp -d)"
+---
 
-cleanup() {
-    rm -rf "$TEMP_DIR"
-}
+## Features
 
-trap cleanup EXIT
+- Clipboard entry management
+- Quick access to saved clipboard slots
+- Global keyboard shortcuts
+- Graphical user interface
+- Simple installation process
+- Python virtual environment support
 
-echo
-echo "=========================================="
-echo "       QuickClip Installation"
-echo "=========================================="
-echo
+## Keyboard Shortcuts
 
-# Check required ZIP
-if [[ ! -f "$SCRIPT_DIR/$PROJECT_ZIP" ]]; then
-    echo "[ERROR] $PROJECT_ZIP was not found."
-    echo "Make sure the ZIP and installer are in the same directory."
-    exit 1
-fi
+QuickClip uses the following global shortcut combination:
 
-# Check X11
-if [[ "${XDG_SESSION_TYPE:-}" != "x11" ]]; then
-    echo "[WARNING] QuickClip is designed for X11."
-    echo "Detected session: ${XDG_SESSION_TYPE:-unknown}"
-    read -r -p "Continue anyway? (y/n): " answer
+**Ctrl + Alt + Shift + Number (0–9)**
 
-    if [[ ! "$answer" =~ ^[Yy]$ ]]; then
-        exit 1
-    fi
-fi
+| Shortcut | Clipboard Slot |
+|---|---|
+| Ctrl + Alt + Shift + 0 | Slot 0 |
+| Ctrl + Alt + Shift + 1 | Slot 1 |
+| Ctrl + Alt + Shift + 2 | Slot 2 |
+| Ctrl + Alt + Shift + 3 | Slot 3 |
+| Ctrl + Alt + Shift + 4 | Slot 4 |
+| Ctrl + Alt + Shift + 5 | Slot 5 |
+| Ctrl + Alt + Shift + 6 | Slot 6 |
+| Ctrl + Alt + Shift + 7 | Slot 7 |
+| Ctrl + Alt + Shift + 8 | Slot 8 |
+| Ctrl + Alt + Shift + 9 | Slot 9 |
 
-# Install system dependencies
-echo "[1/6] Installing system dependencies..."
+**Note:** The shortcut detection uses shifted number symbols. A standard US keyboard layout is recommended.
 
+---
+
+# Installation
+
+There are two ways to install QuickClip.
+
+## Method 1 – Automatic Installation (Recommended)
+
+This method uses the provided `install_quickclip.sh` script.
+
+### Step 1: Clone the repository
+
+Open your Kali Linux terminal and execute:
+
+```bash
+git clone https://github.com/YOUR_USERNAME/QuickClip.git
+```
+
+### Step 2: Enter the repository
+
+```bash
+cd QuickClip
+```
+
+### Step 3: Give execution permission to the installer
+
+```bash
+chmod +x install_quickclip.sh
+```
+
+### Step 4: Run the installer
+
+```bash
+./install_quickclip.sh
+```
+
+### What does the installer do?
+
+The installer automatically:
+
+1. Checks the desktop session.
+2. Installs the required system dependencies.
+3. Extracts `QuickClip_Kali_Linux.zip`.
+4. Creates a Python virtual environment.
+5. Installs the required Python packages from `requirements.txt`.
+6. Starts QuickClip.
+
+You may be asked for your Kali Linux password when installing system dependencies.
+
+**That's it! QuickClip will start automatically after installation.**
+
+---
+
+## Method 2 – Manual Installation (Without Installer)
+
+If you prefer not to use the installer script, you can install QuickClip manually.
+
+### Step 1: Clone the repository
+
+```bash
+git clone https://github.com/YOUR_USERNAME/QuickClip.git
+```
+
+### Step 2: Enter the repository
+
+```bash
+cd QuickClip
+```
+
+### Step 3: Install system dependencies
+
+```bash
 sudo apt update
+sudo apt install python3 python3-pip python3-venv unzip xclip xdotool -y
+```
 
-sudo apt install -y 
-    python3 
-    python3-pip 
-    python3-venv 
-    unzip 
-    xclip 
-    xdotool
+### Step 4: Extract the ZIP archive
 
-# Extract ZIP
-echo
-echo "[2/6] Extracting QuickClip..."
+```bash
+unzip QuickClip_Kali_Linux.zip
+```
 
-unzip -q "$SCRIPT_DIR/$PROJECT_ZIP" -d "$TEMP_DIR"
+Enter the extracted project directory containing `main.py` and `requirements.txt`.
 
-# Find actual project directory
-PROJECT_DIR=""
+For example, if the extracted directory is named `QuickClip`:
 
-if [[ -f "$TEMP_DIR/main.py" && -f "$TEMP_DIR/requirements.txt" ]]; then
-    PROJECT_DIR="$TEMP_DIR"
-else
-    while IFS= read -r -d '' file; do
-        candidate="$(dirname "$file")"
+```bash
+cd QuickClip
+```
 
-        if [[ -f "$candidate/requirements.txt" ]]; then
-            PROJECT_DIR="$candidate"
-            break
-        fi
-    done < <(find "$TEMP_DIR" -maxdepth 5 -type f -name main.py -print0)
-fi
+### Step 5: Create a Python virtual environment
 
-if [[ -z "$PROJECT_DIR" ]]; then
-    echo "[ERROR] Could not locate main.py and requirements.txt in ZIP."
-    exit 1
-fi
+```bash
+python3 -m venv .venv
+```
 
-# Create installation directory
-echo
-echo "[3/6] Preparing installation directory..."
+### Step 6: Activate the virtual environment
 
-mkdir -p "$INSTALL_DIR"
+```bash
+source .venv/bin/activate
+```
 
-# Copy project files
-cp -a "$PROJECT_DIR"/. "$INSTALL_DIR"/
+### Step 7: Install Python dependencies
 
-cd "$INSTALL_DIR"
+```bash
+pip install --upgrade pip
+pip install -r requirements.txt
+```
 
-# Create virtual environment
-echo
-echo "[4/6] Creating Python virtual environment..."
+### Step 8: Start QuickClip
 
-if [[ ! -d ".venv" ]]; then
-    python3 -m venv .venv
-fi
+```bash
+python main.py
+```
 
-# Install Python dependencies
-echo
-echo "[5/6] Installing Python dependencies..."
+QuickClip should now launch.
 
-.venv/bin/python -m pip install --upgrade pip
-.venv/bin/python -m pip install -r requirements.txt
+---
 
-# Launch application
-echo
-echo "=========================================="
-echo " QuickClip installed successfully!"
-echo " Installation: $INSTALL_DIR"
-echo "=========================================="
-echo
-echo "[6/6] Launching QuickClip..."
-echo
+## Requirements
 
-exec "$INSTALL_DIR/.venv/bin/python" "$INSTALL_DIR/main.py"
+- Kali Linux
+- Python 3
+- pip
+- X11 desktop session
+- xclip
+- xdotool
+- unzip
+
+Check your desktop session:
+
+```bash
+echo $XDG_SESSION_TYPE
+```
+
+Expected output:
+
+```text
+x11
+```
+
+---
+
+## Stopping QuickClip
+
+Close the application using its normal exit option. If running from a terminal, you can also try:
+
+```text
+Ctrl + C
+```
+
+---
+
+## Troubleshooting
+
+### Global shortcuts are not working
+
+Check whether you are using an X11 session:
+
+```bash
+echo $XDG_SESSION_TYPE
+```
+
+Install the clipboard utilities:
+
+```bash
+sudo apt install xclip xdotool -y
+```
+
+### Python dependency errors
+
+Activate your virtual environment and reinstall dependencies:
+
+```bash
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+---
+
+## Platform Support
+
+| Operating System | Support |
+|---|---|
+| Kali Linux (X11) | Primary target |
+| Windows | Planned for future development |
+| macOS | Planned for future development |
+
+---
+
+## Contributing
+
+Contributions, suggestions, and bug reports are welcome.
+
+If you find a bug or want to suggest a feature, feel free to open an issue or submit a pull request.
+
+---
+
+## License
+
+See the `LICENSE` file included in this repository.
+
+---
+
+## Disclaimer
+
+QuickClip is intended for personal productivity and clipboard management.
+
+Be careful when copying sensitive information such as passwords, API keys, and private data.
+
+---
+
+**QuickClip – Manage your clipboard. Access it faster.**
